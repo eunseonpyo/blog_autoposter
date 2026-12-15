@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
+.se-component{border:1px dashed #ccc;margin:6px;padding:6px;min-height:20px}.se-image img{max-width:200px}
+.se-popup{position:fixed;top:10px;left:10px;background:#fee;padding:10px}</style></head><body>
+<!-- 테스트용 SmartEditor ONE 구조 모사 (실제 네이버 아님) -->
+<div class="se-popup">작성 중인 글이 있습니다 <button class="se-popup-button-cancel" onclick="this.parentNode.remove()">취소</button></div>
+<div class="toolbar"><button class="se-image-toolbar-button" onclick="document.getElementById('f').click()">사진</button>
+<input type="file" id="f" style="display:none" accept="image/*"></div>
+<button class="save_btn__mock" onclick="toast()">저장</button><button class="publish_btn__mock" onclick="window.PUBLISHED=1">발행</button>
+<div class="se-content">
+ <div class="se-documentTitle"><p class="se-text-paragraph" contenteditable="true"></p></div>
+ <div class="se-components-wrap">
+  <div class="se-component se-text"><div contenteditable="true"><p class="se-text-paragraph"><br></p></div></div>
+ </div></div>
+<script>
+let lastText=document.querySelector('.se-component.se-text');
+document.addEventListener('focusin',e=>{const c=e.target.closest('.se-component.se-text');if(c)lastText=c;});
+function textComp(){const d=document.createElement('div');d.className='se-component se-text';
+ d.innerHTML='<div contenteditable="true"><p class="se-text-paragraph"><br></p></div>';return d;}
+document.getElementById('f').addEventListener('change',e=>{
+ const file=e.target.files[0];const r=new FileReader();r.onload=()=>{
+  const img=document.createElement('div');img.className='se-component se-image';img.dataset.name=file.name;
+  img.innerHTML='<img src="'+r.result+'">';lastText.after(img);const t=textComp();img.after(t);
+  const p=t.querySelector('p');p.focus();lastText=t;};r.readAsDataURL(file);e.target.value='';});
+function toast(){const d=document.createElement('div');d.className='toast';d.textContent='저장되었습니다';document.body.appendChild(d);window.SAVED=1;}
+</script></body></html>
