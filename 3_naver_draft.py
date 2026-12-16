@@ -77,6 +77,26 @@ def do_login():
     print(f"세션 저장 완료 → {SESSION_DIR}")
 
 
+# ───────────────────────── 발행 차단 가드 ─────────────────────────
+FORBIDDEN_BUTTON_WORDS = ("발행", "공개", "publish")
+
+
+class PublishBlocked(RuntimeError):
+    pass
+
+
+def safe_click(loc):
+    """'발행'/'공개' 문구가 있는 버튼은 어떤 경우에도 클릭하지 않는다 (Hard Rule)."""
+    try:
+        label = " ".join(filter(None, [loc.inner_text(timeout=1000) or "", loc.get_attribute("class") or "",
+                                       loc.get_attribute("aria-label") or ""]))
+    except Exception:  # noqa: BLE001
+        label = ""
+    if any(w in label.lower() for w in FORBIDDEN_BUTTON_WORDS):
+        raise PublishBlocked(f"발행 관련 버튼 클릭이 차단됐어요: '{label.strip()[:40]}'")
+    loc.click()
+
+
 # ───────────────────────── 에디터 헬퍼 ─────────────────────────
 def editor_frame(page, timeout=30):
     """에디터가 iframe(mainFrame) 안에 있을 수도, 최상위에 있을 수도 있음."""
@@ -154,7 +174,7 @@ def upload_image(fr, page, path: Path, timeout=30):
     if not btn:
         raise RuntimeError("'사진' 버튼을 찾지 못했어요 (SEL['photo_button'] 확인).")
     with page.expect_file_chooser(timeout=15000) as fc_info:
-        btn.click()
+        safe_click(btn)
     fc_info.value.set_files(str(path))
     end = time.time() + timeout
     while time.time() < end:
@@ -169,10 +189,11 @@ def save_draft(fr, page) -> bool:
     for target in (fr, page):
         btn = first(target, "save_button", timeout=3000)
         if btn:
-            txt = (btn.inner_text() or "").strip()
-            if "발행" in txt:
+            try:
+                safe_click(btn)
+            except PublishBlocked as e:
+                print(f"    ! {e}")
                 continue
-            btn.click()
             for t in SEL["save_done_toast"]:
                 try:
                     target.locator(t).first.wait_for(timeout=5000)
@@ -181,6 +202,9 @@ def save_draft(fr, page) -> bool:
                     continue
             return True   # 토스트 문구가 바뀌었을 수 있음 → 클릭은 성공
     return False
+
+
+EXIT_OK, EXIT_FAIL, EXIT_NEED_LOGIN = 0, 1, 3
 
 
 def run(post_path: Path, slow: int = 80, keep_open: bool = True, headless: bool = False):
@@ -200,7 +224,8 @@ def run(post_path: Path, slow: int = 80, keep_open: bool = True, headless: bool 
         try:
             page.goto(WRITE_URL, wait_until="domcontentloaded")
             if "nidlogin" in page.url:
-                sys.exit("로그인 세션이 없어요. 먼저 `python 3_naver_draft.py --login` 을 실행하세요.")
+                print("로그인 세션이 없어요. 먼저 `python 3_naver_draft.py --login` 을 실행하세요.")
+                return EXIT_NEED_LOGIN
             fr = editor_frame(page)
             time.sleep(2)
             dismiss_popups(fr)
@@ -229,13 +254,17 @@ def run(post_path: Path, slow: int = 80, keep_open: bool = True, headless: bool 
 
             uploaded = fr.locator(SEL["image_component"]).count()
             print(f"[3] 에디터 내 이미지 수: {uploaded}")
-            if save_draft(fr, page):
-                print("[3] ✅ 임시저장 완료 (발행은 하지 않았어요). 네이버에서 검토 후 직접 발행하세요.")
-            else:
-                print("[3] ⚠ 저장 버튼을 찾지 못했어요. 브라우저에서 직접 '저장'을 눌러주세요.")
+            saved = save_draft(fr, page)
             page.screenshot(path=str(work / "naver_after_save.png"), full_page=False)
+            if saved and uploaded >= len(images):
+                print("[3] ✅ 임시저장 완료 (발행은 하지 않았어요). 네이버에서 검토 후 직접 발행하세요.")
+                result = EXIT_OK
+            else:
+                print(f"[3] ⚠ 저장 확인 실패(저장버튼={saved}, 이미지 {uploaded}/{len(images)}). 브라우저에서 직접 확인해 주세요.")
+                result = EXIT_FAIL
             if keep_open:
                 input("확인 후 엔터를 누르면 브라우저를 닫아요 ▶ ")
+            return result
         except SystemExit:
             raise
         except Exception as e:  # noqa: BLE001
@@ -247,6 +276,7 @@ def run(post_path: Path, slow: int = 80, keep_open: bool = True, headless: bool 
             print(f"[3] ❌ 실패: {e}\n    디버그 스크린샷: {shot}\n    (지금까지 입력된 내용은 브라우저에 남아있어요. 직접 '저장'을 눌러도 됩니다)")
             if keep_open:
                 input("엔터를 누르면 브라우저를 닫아요 ▶ ")
+            return EXIT_FAIL
         finally:
             ctx.close()
 
@@ -265,7 +295,7 @@ def main():
     path = Path(args.post) if args.post else (get_latest() / "post.json" if get_latest() else None)
     if not path or not path.exists():
         sys.exit("post.json 을 찾을 수 없어요. 먼저 2_generate_post.py 를 실행하세요.")
-    run(path, slow=args.slow, keep_open=not args.no_wait, headless=args.headless)
+    sys.exit(run(path, slow=args.slow, keep_open=not args.no_wait, headless=args.headless))
 
 
 if __name__ == "__main__":

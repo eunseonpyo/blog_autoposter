@@ -1,3 +1,4 @@
 .naver_session/
 output/
 __pycache__/
+.coupang_session/

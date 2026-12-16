@@ -29,6 +29,13 @@ class Item:
     best_for: list = field(default_factory=list)
     not_for: list = field(default_factory=list)
     scores: dict = field(default_factory=lambda: dict(DEFAULT_SCORES))
+    # ── 에이전트(조사) 모드에서 채우는 필드 ──
+    is_rocket: bool = False           # 로켓배송 여부 (쿠팡 API)
+    image_url: str = ""               # 쿠팡 대표 이미지 URL – 참고용, 본문에 넣지 않음(저작권)
+    category_name: str = ""
+    price_checked_at: str = ""        # 가격 확인 시각 (가격은 수시로 변함)
+    complaints: list = field(default_factory=list)   # 후기에서 반복되는 불만 포인트
+    source_urls: list = field(default_factory=list)  # 이 상품 정보의 근거 URL
 
     @property
     def display_short(self) -> str:
@@ -69,6 +76,12 @@ class Draft:
     extra_hashtags: list = field(default_factory=list)
     coupang: bool = True              # 쿠팡 대가성 문구 포함 여부
     note: str = ""
+    # ── 에이전트 파이프라인 ──
+    mode: str = "experience"          # experience = 내가 직접 써본 글 / research = 후기·스펙 조사 기반 비교 글
+    my_notes: str = ""                # experience 모드: 내가 직접 쓴 사용 메모 (Claude 는 이걸 근거로만 1인칭 서술)
+    sections: dict = field(default_factory=dict)   # Claude 가 직접 쓴 문단 {section: [문단, ...]} (비면 템플릿 사용)
+    sources: list = field(default_factory=list)    # [{"title":..., "url":..., "used_for":...}]
+    researched_at: str = ""
     created_at: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
     def to_dict(self) -> dict:

@@ -47,7 +47,9 @@ def generate(draft_path: Path) -> dict:
     sections = writer.build_sections(d)            # 단점 누락 시 여기서 DraftError
     title = writer.make_title(d)
     first = d.items[0]
-    plan = plan_images(d, writer.headline(d), f"{first.display_short}, {d.usage_period} 써본 기록")
+    caption = (f"{first.display_short}, 사기 전에 알아둘 것" if d.mode == "research"
+               else f"{first.display_short}, {d.usage_period} 써본 기록")
+    plan = plan_images(d, writer.headline(d), caption)
     print(f"[2] 이미지 {len(plan)}장 렌더링 중...")
     images = render(plan, work / "images")
 
