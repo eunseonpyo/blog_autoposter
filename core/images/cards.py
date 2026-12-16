@@ -59,7 +59,9 @@ def thumb(d: Draft, cat: dict, headline: str) -> str:
     lines = _wrap_title(headline, per)
     title_html = "".join(f'<div class="t-line"><span>{e(l)}</span></div>' for l in lines)
     n = len(d.items)
-    sticker = f"{n}종 비교" if n > 1 else "한 달 실사용"
+    research = d.mode == "research"
+    sticker = f"{n}종 비교" if n > 1 else ("단점 정리" if research else "한 달 실사용")
+    sticker_top = "후기분석" if research else "솔직후기"
     css = f"""
 #card{{height:{W}px;background:linear-gradient(135deg,{cat['accent']} 0%,{cat['ink']} 100%);color:#fff}}
 .stripe{{position:absolute;width:1600px;height:120px;background:rgba(255,255,255,.07);transform:rotate(-35deg)}}
@@ -84,7 +86,7 @@ def thumb(d: Draft, cat: dict, headline: str) -> str:
   <div class="pill">{e(cat['label'])}</div>
   <div class="title">{title_html}<div class="sub">단점까지 솔직하게, 돈 아끼는 선택법</div></div>
   <div class="circle">{product_svg(item.icon or cat['default_icon'], cat['accent'])}</div>
-  <div class="sticker"><small>솔직후기</small><span style="font-size:{36 if len(sticker) <= 5 else 28}px">{e(sticker)}</span></div>
+  <div class="sticker"><small>{sticker_top}</small><span style="font-size:{36 if len(sticker) <= 5 else 28}px">{e(sticker)}</span></div>
   <div class="blog"><b></b>{e(BLOG_NAME)}</div>
 </div>"""
     return page(body, css)
@@ -107,7 +109,7 @@ def scene(d: Draft, cat: dict, caption: str) -> str:
     body = f"""<div id="card"><div class="tape"></div>
   <div class="polaroid">{scene_svg(cat['scene'], cat['accent'], cat['accent2'], item.icon or cat['default_icon'])}
     <div class="cap">{e(caption)}</div></div>
-  <div class="meta"><span>사용 기간 · {e(d.usage_period)}</span><span>{e(cat['label'])} 기록</span></div>
+  <div class="meta"><span>{"조사 기준 · " + e(d.researched_at or "작성일") if d.mode == "research" else "사용 기간 · " + e(d.usage_period)}</span><span>{e(cat['label'])} 기록</span></div>
 </div>"""
     return page(body, css)
 
@@ -147,7 +149,7 @@ def problem(d: Draft, cat: dict) -> str:
   <div class="top">{icon_svg('warn', '#ffb020', 88)}<h2>이런 경험,<br><em>저만 있는 거 아니죠?</em></h2></div>
   <div class="desc">{e(cat['label'])} 살 때 제일 많이 후회하는 포인트 3가지</div>
   {''.join(bubbles)}
-  <div class="foot">그래서 이번엔 <b>여기부터</b> 확인하고 골랐어요</div>
+  <div class="foot">그래서 이번엔 <b>이 기준으로</b> {"비교했어요" if d.mode == "research" else "확인하고 골랐어요"}</div>
 </div>"""
     return page(body, css)
 
@@ -229,8 +231,9 @@ def pros_cons(d: Draft, cat: dict) -> str:
     pros, cons, nots = [], [], []
     for it in d.items:
         tag = f'<b>{e(it.display_short)}</b>' if multi else ""
-        pros += [f"{tag}{e(p)}" for p in it.pros[:3]]
-        cons += [f"{tag}{e(c)}" for c in it.cons[:3]]
+        per = max(1, min(3, 5 // len(d.items)))       # 상품 수에 맞춰 골고루
+        pros += [f"{tag}{e(p)}" for p in it.pros[:per]]
+        cons += [f"{tag}{e(c)}" for c in it.cons[:per]]
         nots += it.not_for[:2]
     nots = list(dict.fromkeys(nots))[:3]
     li_p = "".join(f"<li><span class='dot'>+</span><div>{p}</div></li>" for p in pros[:5])
@@ -258,10 +261,10 @@ li b{display:block;font-size:22px;font-weight:800;opacity:.6;margin-bottom:2px}
 .nf{display:flex;align-items:center;gap:14px;background:#3a2b30;border-radius:18px;padding:16px 26px 16px 16px;
   font-size:28px;font-weight:700}"""
     body = f"""<div id="card">
-  <div class="title">써보니까 진짜 이랬어요<span>실사용 기준 장점 vs 솔직한 단점</span></div>
+  <div class="title">{"후기로 본 진짜 장단점" if d.mode == "research" else "써보니까 진짜 이랬어요"}<span>{"구매 후기·스펙 기준 장점 vs 솔직한 단점" if d.mode == "research" else "실사용 기준 장점 vs 솔직한 단점"}</span></div>
   <div class="split">
-    <div class="col p"><h3>{icon_svg('thumb_up', '#16a05a', 56)}좋았던 점</h3><ul>{li_p}</ul></div>
-    <div class="col c"><h3>{icon_svg('thumb_down', '#e2443f', 56)}아쉬운 점</h3><ul>{li_c}</ul></div>
+    <div class="col p"><h3>{icon_svg('thumb_up', '#16a05a', 56)}{"장점" if d.mode == "research" else "좋았던 점"}</h3><ul>{li_p}</ul></div>
+    <div class="col c"><h3>{icon_svg('thumb_down', '#e2443f', 56)}{"단점" if d.mode == "research" else "아쉬운 점"}</h3><ul>{li_c}</ul></div>
   </div>
   <div class="nfbar"><h4>이런 분께는 비추천해요</h4><div class="nfs">{not_html}</div></div>
 </div>"""

@@ -144,6 +144,11 @@ class CoupangPartnersClient:
             "url": p.get("productUrl", ""),
             "affiliate_url": p.get("productUrl", ""),   # 검색 API의 productUrl 은 이미 파트너스 링크
             "product_id": str(p.get("productId", "")),
+            "is_rocket": bool(p.get("isRocket")),
+            "image_url": p.get("productImage", ""),
+            "category_name": p.get("categoryName", ""),
+            "rank": p.get("rank"),
+            "price_checked_at": time.strftime("%Y-%m-%d %H:%M"),
             "source": "coupang_api",
         } for p in products]
 
