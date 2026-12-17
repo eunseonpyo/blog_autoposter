@@ -1,0 +1,38 @@
+# 카테고리별 글 구성. sections 순서대로 본문이 만들어진다.
+# 섹션 키: hook, intro, criteria, guide, products, compare, pros_cons, checklist, closing
+categories:
+  running:
+    label: "러닝/홈트"
+    sections: [hook, intro, criteria, guide, products, compare, pros_cons, checklist, closing]
+    min_products: 0          # 가이드형 글은 상품 없이도 된다
+    max_products: 4
+  living:
+    label: "살림/가전"
+    sections: [hook, intro, criteria, products, compare, pros_cons, checklist, closing]
+    min_products: 3
+    max_products: 4
+  desk_it:
+    label: "데스크/IT"
+    sections: [hook, intro, criteria, products, compare, pros_cons, checklist, closing]
+    min_products: 3
+    max_products: 4
+  books:
+    label: "도서·자기계발"
+    sections: [hook, intro, products, pros_cons, closing]
+    min_products: 2
+    max_products: 4
+
+section_titles:
+  hook: ""
+  intro: "이 글에서 다루는 것"
+  criteria: "먼저, 비교 기준부터"
+  guide: "고르는 순서"
+  products: "후보 살펴보기"
+  compare: "한눈에 비교"
+  pros_cons: "장단점 정리"
+  checklist: "구매 전 체크리스트"
+  closing: "정리하면"
+
+length:
+  min_chars: 1500
+  max_chars: 6000

@@ -1,0 +1,47 @@
+# 블로그 브랜드 설정 — 글 톤, 고지 문구, 이미지 색을 한곳에서 관리한다.
+blog:
+  name: "현생은 다 뺏어버리겠다"
+  platform: naver
+
+tone:
+  style: "캐주얼한 해요체"
+  rules:
+    - "과장 표현을 쓰지 않는다 (역대급, 무조건, 인생템 등)."
+    - "비교 기준을 먼저 말하고, 결론은 조건부로 쓴다 (~라면 A)."
+    - "사용 경험을 지어내지 않는다. 근거는 '스펙상', '구매 후기에서 반복되는'처럼 드러낸다."
+    - "문단 하나는 2~3문장으로 짧게 쓴다."
+  banned_phrases:
+    - "역대급"
+    - "무조건"
+    - "인생템"
+    - "100% 만족"
+    - "완벽한"
+    - "최고의"
+  first_person_experience:   # research 모드에서 금지되는 1인칭 경험 표현
+    - "직접 써보니"
+    - "직접 신어보니"
+    - "써본 결과"
+    - "신어본 결과"
+    - "한 달 사용"
+    - "사용해보니"
+    - "우리 집에서"
+    - "제가 써보"
+    - "제가 신어"
+
+disclosure: "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+
+images:
+  width: 1080
+  height: 1080
+  colors:
+    background: "#FFF7EC"
+    primary: "#FF8A3D"     # 파파야 오렌지
+    accent: "#2E7D5B"
+    text: "#2B2B2B"
+    muted: "#8A8A8A"
+  font_candidates:          # 위에서부터 찾은 첫 글꼴을 쓴다
+    - "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"
+    - "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+    - "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+    - "C:/Windows/Fonts/malgunbd.ttf"
+    - "/System/Library/Fonts/AppleSDGothicNeo.ttc"
